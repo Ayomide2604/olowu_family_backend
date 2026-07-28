@@ -18,6 +18,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["stick-slouchy-swore.ngrok-free.dev"]
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://stick-slouchy-swore.ngrok-free.dev",
+]
+
 
 # Application definition
 
