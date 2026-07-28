@@ -24,4 +24,12 @@ urlpatterns = [
         "api/auth/",
         include("accounts.urls"),
     ),
+     path(
+        "api/",
+        include("tasks.urls"),
+    ),
+    path(
+    "api/birthdays/",
+    include("birthdays.urls"),
+),
 ]
