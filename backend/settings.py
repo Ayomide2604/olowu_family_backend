@@ -38,8 +38,10 @@ INSTALLED_APPS = [
 
     # Local apps
       "accounts.apps.AccountsConfig",
-      "tasks.apps.TasksConfig",
-      "birthdays.apps.BirthdaysConfig",
+      "tasks",
+      "birthdays",
+      "events",
+      "shopping"
 ]
 
 MIDDLEWARE = [

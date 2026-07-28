@@ -31,5 +31,16 @@ urlpatterns = [
     path(
     "api/birthdays/",
     include("birthdays.urls"),
+    
 ),
+
+ path(
+        "api/events/",
+        include("events.urls")
+    ),
+    
+    path(
+        "api/shopping/",
+        include("shopping.urls")
+    ),
 ]
