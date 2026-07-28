@@ -1,25 +1,33 @@
-from django.urls import path
+from django.urls import path, include
+
+from rest_framework.routers import DefaultRouter
 
 from .views import (
-    BirthdayListAPIView,
-    UpcomingBirthdayAPIView,
-    TodayBirthdayAPIView,
+    BirthdayView,
+    BirthdayCreateViewSet,
 )
 
+
+router = DefaultRouter()
+
+
+router.register(
+    "manage",
+    BirthdayCreateViewSet,
+    basename="birthday"
+)
+
+
 urlpatterns = [
+
     path(
         "",
-        BirthdayListAPIView.as_view(),
-        name="birthday-list",
+        BirthdayView.as_view()
     ),
+
     path(
-        "upcoming/",
-        UpcomingBirthdayAPIView.as_view(),
-        name="birthday-upcoming",
+        "",
+        include(router.urls)
     ),
-    path(
-        "today/",
-        TodayBirthdayAPIView.as_view(),
-        name="birthday-today",
-    ),
+
 ]

@@ -43,4 +43,9 @@ urlpatterns = [
         "api/shopping/",
         include("shopping.urls")
     ),
+
+    path(
+    "api/dashboard/",
+    include("dashboard.urls")
+),
 ]

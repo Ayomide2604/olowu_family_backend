@@ -9,17 +9,18 @@ class EventSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+
     class Meta:
+
         model = Event
 
         fields = [
             "id",
             "title",
-            "description",
-            "start_date",
-            "start_time",
-            "end_date",
             "location",
+            "description",
+            "date",
+            "time",
             "created_by",
             "created_at",
             "updated_at",
@@ -33,9 +34,12 @@ class EventSerializer(serializers.ModelSerializer):
 
 
     def get_created_by(self, obj):
+
         return {
             "id": obj.created_by.id,
             "username": obj.created_by.username,
-            "name": obj.created_by.get_full_name()
-            or obj.created_by.username,
+            "name": (
+                obj.created_by.get_full_name()
+                or obj.created_by.username
+            )
         }

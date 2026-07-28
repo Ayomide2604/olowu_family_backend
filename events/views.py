@@ -3,7 +3,6 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import Event
 from .serializers import EventSerializer
-from .permissions import EventPermission
 
 
 class EventViewSet(viewsets.ModelViewSet):
@@ -11,15 +10,14 @@ class EventViewSet(viewsets.ModelViewSet):
     serializer_class = EventSerializer
 
     permission_classes = [
-        IsAuthenticated,
-        EventPermission,
+        IsAuthenticated
     ]
 
     queryset = (
         Event.objects
         .select_related("created_by")
         .all()
-        .order_by("start_date")
+        .order_by("-date")
     )
 
 

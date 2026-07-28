@@ -1,65 +1,205 @@
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import viewsets
+
 from accounts.models import Profile
 
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from .models import Birthday
 
-from .serializers import BirthdaySerializer
+from .serializers import (
+    BirthdayCreateSerializer,
+)
+
 from .services import BirthdayService
 
 
-class BirthdayListAPIView(generics.ListAPIView):
-    """
-    Returns all family members with birthdays.
-    """
 
-    serializer_class = BirthdaySerializer
-    permission_classes = [IsAuthenticated]
+class BirthdayView(APIView):
 
-    def get_queryset(self):
-        return (
-            Profile.objects.select_related("user")
-            .exclude(date_of_birth__isnull=True)
-            .order_by("date_of_birth")
+    permission_classes = [
+        IsAuthenticated
+    ]
+
+
+    def get(self, request):
+
+        birthdays = []
+
+
+        # ======================
+        # ALL REGISTERED USERS
+        # ======================
+
+        profiles = Profile.objects.filter(
+            date_of_birth__isnull=False
+        ).select_related(
+            "user"
         )
 
 
-class UpcomingBirthdayAPIView(generics.ListAPIView):
-    """
-    Returns birthdays within the next 7 days.
-    """
+        for profile in profiles:
 
-    serializer_class = BirthdaySerializer
-    permission_classes = [IsAuthenticated]
+            birthdays.append({
 
-    def get_queryset(self):
-        profiles = (
-            Profile.objects.select_related("user")
-            .exclude(date_of_birth__isnull=True)
+                "id": profile.id,
+
+                "name":
+                    profile.user.get_full_name()
+                    or profile.user.username,
+
+
+                "birthday_type":
+                    "registered_user",
+
+
+                "relationship":
+                    "user",
+
+
+                "date_of_birth":
+                    profile.date_of_birth,
+
+
+                "next_birthday":
+                    BirthdayService.next_birthday(
+                        profile.date_of_birth
+                    ),
+
+
+                "days_until":
+                    BirthdayService.days_until(
+                        profile.date_of_birth
+                    ),
+
+
+                "age_turning":
+                    BirthdayService.age_turning(
+                        profile.date_of_birth
+                    )
+
+            })
+
+
+
+        # ======================
+        # ALL MANUAL BIRTHDAYS
+        # ======================
+
+        contacts = Birthday.objects.all()
+
+
+
+        for birthday in contacts:
+
+            birthdays.append({
+
+                "id": birthday.id,
+
+                "name":
+                    birthday.name,
+
+
+                "birthday_type":
+                    "manual",
+
+
+                "relationship":
+                    birthday.relationship,
+
+
+                "date_of_birth":
+                    birthday.date_of_birth,
+
+
+                "next_birthday":
+                    BirthdayService.next_birthday(
+                        birthday.date_of_birth
+                    ),
+
+
+                "days_until":
+                    BirthdayService.days_until(
+                        birthday.date_of_birth
+                    ),
+
+
+                "age_turning":
+                    BirthdayService.age_turning(
+                        birthday.date_of_birth
+                    ),
+
+
+                "created_by":
+                    birthday.created_by.username
+
+            })
+
+
+
+        # ======================
+        # SORT UPCOMING FIRST
+        # ======================
+
+        birthdays.sort(
+            key=lambda x: x["days_until"]
         )
 
-        return [
-            profile
-            for profile in profiles
-            if BirthdayService.is_upcoming(profile.date_of_birth)
-        ]
 
 
-class TodayBirthdayAPIView(generics.ListAPIView):
-    """
-    Returns today's birthdays.
-    """
+        return Response({
 
-    serializer_class = BirthdaySerializer
-    permission_classes = [IsAuthenticated]
+            "upcoming_birthdays": [
+
+                b for b in birthdays
+                if b["days_until"] <= 30
+
+            ],
+
+
+            "today_birthdays": [
+
+                b for b in birthdays
+                if b["days_until"] == 0
+
+            ],
+
+
+            "all_birthdays":
+                birthdays,
+
+
+            "total":
+                len(birthdays)
+
+        })
+
+
+
+
+
+class BirthdayCreateViewSet(viewsets.ModelViewSet):
+
+    serializer_class = BirthdayCreateSerializer
+
+    permission_classes = [
+        IsAuthenticated
+    ]
+
 
     def get_queryset(self):
-        profiles = (
-            Profile.objects.select_related("user")
-            .exclude(date_of_birth__isnull=True)
+
+        # Users can only edit/delete
+        # birthdays they created
+
+        return Birthday.objects.filter(
+            created_by=self.request.user
         )
 
-        return [
-            profile
-            for profile in profiles
-            if BirthdayService.is_today(profile.date_of_birth)
-        ]
+
+
+    def perform_create(self, serializer):
+
+        serializer.save(
+            created_by=self.request.user
+        )

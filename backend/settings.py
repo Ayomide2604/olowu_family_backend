@@ -41,7 +41,9 @@ INSTALLED_APPS = [
       "tasks",
       "birthdays",
       "events",
-      "shopping"
+      "shopping",
+      "dashboard",
+
 ]
 
 MIDDLEWARE = [

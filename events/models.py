@@ -8,26 +8,22 @@ class Event(models.Model):
         max_length=255
     )
 
-    description = models.TextField(
-        blank=True
-    )
-
-    start_date = models.DateField()
-
-    start_time = models.TimeField(
-        null=True,
-        blank=True
-    )
-
-    end_date = models.DateField(
-        null=True,
-        blank=True
-    )
-
     location = models.CharField(
         max_length=255,
         blank=True
     )
+    description = models.TextField(
+        blank=True
+    )
+
+    date = models.DateField()
+
+    time = models.TimeField(
+        null=True,
+        blank=True
+    )
+
+
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
